@@ -1,254 +1,98 @@
-# 🎓 Study Tool - Your AI Study Assistant
+# Recallr
 
-A helpful study tool designed to help students learn more effectively by providing guided assistance rather than completing tasks for them.
+Recallr is a local study tool. Upload your notes and it generates flashcards, quizzes, study sheets, speech-memorization guides and study plans. It uses a local AI model (Qwen3.5-9B) when one is available, and falls back to a built-in rules engine when it isn't.
 
-## 📖 What It Does
+## Features
 
-The study tool analyzes your study materials and helps you with:
+- **Flashcards:** generated from your notes, with duplicate fronts removed.
+- **Quizzes:** multiple choice, short answer and matching.
+- **Study sheets:** organized notes with key concepts.
+- **Speech mode:** a guide for structuring and memorizing a presentation.
+- **Study plans:** a day-by-day plan for a goal such as exam prep or project work.
+- **AI with fallback:** if the AI call fails, the rules engine generates the content instead.
 
-### 1. **Summarize Content**
-   - Creates concise summaries of your study materials
-   - Extracts key points and main concepts
-   - Helps you focus on what's important
+## Tech Stack
 
-### 2. **Create Flashcards**
-   - Automatically generates flashcards from your materials
-   - Extracts key terms and definitions
-   - Creates front/back card format for effective memorization
+- Backend: Python, Flask
+- Frontend: HTML, CSS, vanilla JavaScript
+- AI: Qwen3.5-9B through an OpenAI-compatible `/chat/completions` endpoint (Bionic)
+- Fallback: rule-based engines in `engines/`
 
-### 3. **Generate Practice Questions**
-   - Multiple choice questions with explanations
-   - Short answer questions
-   - Matching exercises
-   - Helps you test your understanding
+## Project Structure
 
-### 4. **Study Sheets/Notes**
-   - Creates organized study guides
-   - Extracts and structures important information
-   - Includes study tips and techniques
+```
+Recallr/
+├── server.py            # Flask app and API routes
+├── ai_client.py         # AI calls: chat, ai_flashcards, ai_quiz, ...
+├── engines/
+│   ├── flashcard.py     # FlashcardEngine (rules-based)
+│   ├── quiz.py          # QuizEngine (rules-based)
+│   └── ...              # Study sheet, speech and plan engines
+├── index.html           # Main page
+├── main.css             # Styles
+├── task-handler.js      # UI logic, QuizPlayer, quiz type selection
+├── flashcard-engine.js  # Flashcard UI
+└── quiz-engine.js       # Quiz UI
+```
 
-### 5. **Speech Memorization Help**
-   - Analyzes speech/presentation content
-   - Suggests structure and organization
-   - Provides memorization strategies
-   - Creates practice tips
+## Getting Started
 
-## 🚀 How to Use
+### Requirements
 
-### Running the Study Tool
+- Python 3.9 or newer
+- A local or hosted model with an OpenAI-compatible API (optional)
+
+### Install
 
 ```bash
-cd "DH201 - Final Project"
-python study_tool.py
+git clone <your-repo-url>
+cd Recallr
+python -m venv venv
+source venv/bin/activate
+pip install flask requests
 ```
 
-### Usage Scenarios
+### Configure the AI (optional)
 
-#### For Quizzes/Tests:
-```
-Input: "Help me study for biology quiz on photosynthesis"
-```
+Open `ai_client.py` and set `BASE_URL`, `API_KEY` and `MODEL` to match your server. If the AI isn't configured or a call fails, Recallr uses the rules engine instead.
 
-#### For Memorization:
-```
-Input: "Create flashcards from my economics notes"
+### Run
+
+```bash
+python server.py
 ```
 
-#### For Speech Preparation:
-```
-Input: "Help me memorize my presentation speech"
-```
+Open http://localhost:5000 in your browser.
 
-#### For Quick Review:
-```
-Input: "Summarize this article about climate change"
-```
+## Usage
 
-## 📊 Features
+1. Upload `.txt`, `.md`, `.py`, `.js` or `.json` files, or drag and drop them.
+2. Choose a task: Flashcards, Quiz, Study Sheet, Speech or Study Plan.
+3. Pick a file and generate.
+4. For quizzes, choose Multiple Choice, Short Answer or Matching first.
 
-### Automatic Content Analysis
-- **Identifies key concepts** from headings and bold text
-- **Extracts important terms** with definitions
-- **Finds potential quiz questions** embedded in content
+## API Endpoints
 
-### Flexible Output Formats
-- **Study Mode**: Summary → Flashcards → Practice Questions
-- **Quiz/Test Mode**: Direct question generation with answers
-- **Flashcard Mode**: Card creation from content
-- **Speech Mode**: Structure suggestions + memorization tips
+| Method | Route | Purpose |
+|--------|-------|---------|
+| POST | `/api/upload` | Upload files |
+| POST | `/api/analyze` | Analyze uploaded content |
+| POST | `/api/flashcards` | Generate flashcards (`num_cards`) |
+| POST | `/api/quiz` | Generate a quiz (`question_type`, `num_questions`) |
+| POST | `/api/study-sheet` | Generate a study sheet |
+| POST | `/api/speech` | Generate a speech guide |
+| POST | `/api/plan` | Generate a study plan (`goal`, `days`, `focus`) |
+| GET | `/api/files` | List workspace files |
+| GET | `/api/file/<filename>` | Get file content |
+| POST | `/api/clear` | Clear all uploads and state |
+| POST | `/api/upload-from-workspace/<filename>` | Load a workspace file |
 
-### File Support
-- `.txt` - Plain text files
-- `.md` - Markdown files
-- `.py` - Python files
-- `.js` - JavaScript files
-- `.json` - JSON files
-- CSV and Excel files (for data analysis)
+## Troubleshooting
 
-## 🛠️ Technical Features
+- **"AI flashcards failed, using rules engine":** the terminal line names the cause. A common one is an outdated `chat()` function in `ai_client.py`.
+- **Model returns no text:** thinking may have used all the tokens. Turn thinking off in Bionic or raise `max_tokens`.
+- **Changes don't appear:** restart Flask and hard-refresh the browser with Cmd+Shift+R.
 
-### Available Tools
-| Tool | Description |
-|------|-------------|
-| `read_file` | Read lines from text files |
-| `read_file_chars` | Read text by character offset |
-| `search_file_line` | Search files for terms/patterns |
-| `find_files` | Find files by pattern |
-| `list_dir` | List directory contents |
-| `run_python` | Run Python code for analysis |
-| `create_folder` | Create folders for organization |
-| `write_file` | Save study materials |
-| `edit_file` | Edit existing files |
+## Credits
 
-### Analysis Capabilities
-```python
-analyze_user_request(user_query: str) -> Dict[str, Any]
-```
-Analyzes your request to determine:
-- Task type (study, flashcards, quiz, speech, summary)
-- Required content
-- Priority actions to take
-
-### Content Generation Functions
-```python
-create_summary(content: str) → str
-create_flashcards(content: str, num_cards: int) → str
-create_practice_questions(content: str, type: str, num_questions: int) → str
-create_study_sheet(content: str, analysis: Dict) → str
-generate_study_plan(task_type: str, materials: List[str], days: int) → str
-```
-
-## 💡 Study Tips Integrated
-
-The tool includes built-in study advice:
-
-### For Flashcards
-- Review 5 cards per day
-- Focus on cards you get wrong
-- Space out reviews
-
-### For Practice Questions
-- Attempt all questions
-- Review explanations thoroughly
-- Repeat difficult topics
-
-### For Speech Memorization
-- Chunk content into sections
-- Practice with notes first
-- Gradually remove notes
-- Record yourself for review
-
-### General Study Techniques
-- **Active Recall**: Test yourself constantly
-- **Spaced Repetition**: Review at increasing intervals
-- **Interleaving**: Mix different topics
-- **Elaboration**: Connect to what you already know
-
-## 📁 Project Structure
-
-```
-DH201 - Final Project/
-├── study_tool.py          # Main study tool
-├── README.md              # This file
-└── study_materials/       # Optional: Example study materials
-    └── sample_text.txt    # Example file
-```
-
-## 🎯 Example Session
-
-```
-============================================================
-🎓 STUDY TOOL
-============================================================
-
-Choose what you'd like to do:
-1. Create flashcards from study materials
-2. Generate practice questions
-3. Create a summary of content
-4. Get help with speech memorization
-5. Create a study plan
-6. Upload/analyze specific files
-7. General study assistance
-
-Enter your choice (1-7): 3
-
-🎯 Identified Task Type: summary
-📁 Recommended Actions: identify_materials, analyze_content, create_summary
-
-🔍 Scanning for materials: *
-📚 Found 2 material(s)
-
-### 📄 Processing: path/to/file1.txt
-
-### 📄 Processing: path/to/file2.txt
-
-📝 Creating summary...
-
-# Study Summary
-
-[Your summary appears here with key points...]
-
-Would you like me to:
-- Refine the summary?
-- Create flashcards from this material?
-- Generate practice questions?
-- Create a detailed study plan?
-```
-
-## 🎓 Philosophy
-
-**We're here to GUIDE, not do for you.**
-
-The study tool is designed to:
-1. ✅ Show you what's important
-2. ✅ Help you identify key concepts
-3. ✅ Create tools for self-testing
-4. ✅ Provide organization and structure
-5. ✅ Give you strategies for effective learning
-
-**You do the actual learning!** The tool helps you learn more efficiently by:
-- Focusing on what matters most
-- Creating varied practice methods
-- Organizing information logically
-- Providing feedback mechanisms
-
-## 🔄 Workflow
-
-1. **Upload/Select Files**: Provide your study materials
-2. **State Your Goal**: Tell us what you need (quiz, flashcards, etc.)
-3. **Review Analysis**: Look at key concepts and structure
-4. **Generate Outputs**: Get summaries, flashcards, or questions
-5. **Iterate**: Refine based on your needs
-6. **Create Study Plan**: Organize your learning over time
-
-## 📝 Quick Start
-
-1. Copy your notes/textbooks into the project folder
-2. Run `python study_tool.py`
-3. Tell the tool what you need help with
-4. Review the generated materials
-5. Use them to study effectively!
-
-## 🎓 Study Effectively
-
-Remember:
-- **Active Learning**: Do the work yourself
-- **Metacognition**: Think about how you're learning
-- **Consistency**: Study regularly, even if just a little
-- **Understanding**: Don't just memorize - understand concepts
-- **Practice**: Apply what you learn
-
-## 📞 Need Help?
-
-The study tool can help you with:
-- **Understanding complex topics** - Break them down
-- **Preparing for exams** - Create targeted practice
-- **Memorizing information** - Flashcards and quizzes
-- **Delivering presentations** - Structure and delivery tips
-- **Creating revision materials** - Organize and condense
-
----
-
-**Happy studying! 📚✨**
-
-Let the study tool be your guide, not your answer key. The goal is to help you learn, not just pass.
+Built with Qwen3.5-9B by the Qwen Team and Perplexity AI.
