@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Recallr - Your AI Study Assistant</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      const green = {
+        50:'#f4f7f2', 100:'#e6eee1', 200:'#cfdfc6', 300:'#aac79b', 400:'#7fa86f',
+        500:'#5c8a4d', 600:'#4a7340', 700:'#3b5b34', 800:'#2d4528', 900:'#1f3320'
+      };
+      const beige = {
+        50:'#fbf8f1', 100:'#f5efe0', 200:'#eadfc4', 300:'#dccba3', 400:'#cdb682',
+        500:'#b89c63', 600:'#9a7f4b', 700:'#7a6339', 800:'#5a492b', 900:'#3d311e'
+      };
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              purple: green,
+              indigo: green,
+              pink: beige,
+              slate: { 800:'#16241c', 900:'#0f1a14' }
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/main.css?v=3">
+    <script src="/components/file-uploader.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen">
+    <nav id="top-nav" class="top-nav">
+    <div class="nav-brand">🎓 Recallr</div>
+    <div class="nav-links">
+        <button type="button" class="nav-link active" data-tab="upload" onclick="switchTab('upload')">Home</button>
+        <button type="button" class="nav-link" data-tab="flashcards" onclick="switchTab('flashcards')">Flashcards</button>
+        <button type="button" class="nav-link" data-tab="quiz" onclick="switchTab('quiz')">Quiz</button>
+        <button type="button" class="nav-link" data-tab="sheet" onclick="switchTab('sheet')">Study Sheet</button>
+        <button type="button" class="nav-link" data-tab="plan" onclick="switchTab('plan')">Plan</button>
+    </div>
+    <div class="nav-right">
+        <span id="nav-file-count" class="nav-count">0 files</span>
+        <button type="button" class="nav-upload" onclick="triggerFileUpload()">+ Add files</button>
+    </div>
+</nav>
+
+    
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-lg border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <svg class="w-10 h-10 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.523 5.754 18 7.5 18s3.332.523 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.757 0 3.343.477 4.5 1.253v13C19.832 18.523 18.247 18 16.5 18c-1.757 0-3.343.477-4.5 1.253"></path>
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">🎓 Recallr</h1>
+                        <p class="text-sm text-purple-200">Your AI Study Assistant</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <button onclick="switchTab('upload')" class="px-4 py-2 rounded-lg bg-purple-600/20 text-purple-300 hover:bg-purple-600/40 transition-all font-medium">📁 Upload Files</button>
+                    <button onclick="switchTab('plan')" class="px-4 py-2 rounded-lg hover:bg-white/10 text-white/80 transition-all font-medium">📅 Study Plan</button>
+                    <button onclick="switchTab('flashcards')" class="px-4 py-2 rounded-lg hover:bg-white/10 text-white/80 transition-all font-medium">🎴 Flashcards</button>
+                    <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-lg hover:bg-white/10 text-white/80 transition-all font-medium">📝 Quiz Mode</button>
+                    <button onclick="switchTab('sheet')" class="px-4 py-2 rounded-lg hover:bg-white/10 text-white/80 transition-all font-medium">📄 Study Sheet</button>
+                    <button onclick="switchTab('speech')" class="px-4 py-2 rounded-lg hover:bg-white/10 text-white/80 transition-all font-medium">🎤 Speech Mode</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden bg-white/10 backdrop-blur-lg border-b border-white/20 px-4 py-2 flex overflow-x-auto space-x-2">
+        <button onclick="switchTab('upload')" class="px-3 py-1 rounded-lg bg-purple-600/20 text-purple-300 text-sm whitespace-nowrap">📁 Upload Files</button>
+        <button onclick="switchTab('plan')" class="px-3 py-1 rounded-lg hover:bg-white/10 text-white/80 text-sm whitespace-nowrap">📅 Study Plan</button>
+        <button onclick="switchTab('flashcards')" class="px-3 py-1 rounded-lg hover:bg-white/10 text-white/80 text-sm whitespace-nowrap">🎴 Flashcards</button>
+        <button onclick="switchTab('quiz')" class="px-3 py-1 rounded-lg hover:bg-white/10 text-white/80 text-sm whitespace-nowrap">📝 Quiz</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Upload Tab -->
+        <div id="upload-tab" class="tab-content">
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-2xl p-8 mb-8 border border-purple-500/30">
+                <h2 class="text-3xl font-bold text-white mb-4">Welcome to Recallr!</h2>
+                <p class="text-xl text-purple-200 mb-6">Your AI-powered study assistant that helps you learn more effectively.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white/5 rounded-xl p-4 text-center hover:bg-white/10 transition-all">
+                        <div class="text-4xl mb-2">📅</div>
+                        <div class="text-sm text-purple-300">Study Plan</div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center hover:bg-white/10 transition-all">
+                        <div class="text-4xl mb-2">🎴</div>
+                        <div class="text-sm text-purple-300">Flashcards</div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center hover:bg-white/10 transition-all">
+                        <div class="text-4xl mb-2">📝</div>
+                        <div class="text-sm text-purple-300">Quiz Mode</div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-center hover:bg-white/10 transition-all">
+                        <div class="text-4xl mb-2">📄</div>
+                        <div class="text-sm text-purple-300">Study Sheet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Upload Section -->
+            <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">📁 Upload Your Study Materials</h3>
+                
+                <div class="mb-6">
+                    <p class="text-purple-200 mb-4">
+                        Supported file formats: <span class="font-mono bg-white/10 px-2 py-1 rounded text-yellow-300">.txt, .md, .py, .js, .json, .pdf, .docx</span>
+                    </p>
+
+                    <!-- Drag & Drop Zone -->
+                    <div id="drop-zone" class="border-2 border-dashed border-purple-500/30 rounded-2xl p-8 text-center hover:border-purple-500/50 transition-all cursor-pointer bg-white/5">
+                        <div class="flex flex-col items-center">
+                            <div class="text-6xl mb-4">📤</div>
+                            <p class="text-white/80 text-lg">Drag & drop files here</p>
+                            <p class="text-white/40 text-sm mt-2">or</p>
+                            <button onclick="triggerFileUpload()" class="mt-4 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-all transform hover:scale-105">
+                                Browse Files
+                            </button>
+                        </div>
+                        <input type="file" id="file-input" multiple class="hidden" onchange="handleFiles(this.files)">
+                    </div>
+                </div>
+
+                <!-- Uploaded Files List -->
+                <div id="uploaded-files" class="space-y-3"></div>
+            </div>
+
+            <!-- Task Type Selection -->
+            <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">🎯 What Do You Need?</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button onclick="selectTask('plan')" class="task-btn bg-gradient-to-br from-orange-600/20 to-amber-600/20 hover:from-orange-600/40 hover:to-amber-600/40 border border-orange-500/30 rounded-xl p-6 text-center transition-all transform hover:scale-105 group">
+                        <div class="text-5xl mb-3 group-hover:scale-110 transition-transform">📅</div>
+                        <h4 class="text-xl font-bold text-orange-300 mb-2">Study Plan</h4>
+                        <p class="text-sm text-orange-200/70">Build a day-by-day schedule</p>
+                    </button>
+                    <button onclick="selectTask('flashcards')" class="task-btn bg-gradient-to-br from-purple-600/20 to-pink-600/20 hover:from-purple-600/40 hover:to-pink-600/40 border border-purple-500/30 rounded-xl p-6 text-center transition-all transform hover:scale-105 group">
+                        <div class="text-5xl mb-3 group-hover:scale-110 transition-transform">🎴</div>
+                        <h4 class="text-xl font-bold text-purple-300 mb-2">Flashcards</h4>
+                        <p class="text-sm text-purple-200/70">Create flashcards for memorization</p>
+                    </button>
+                    <button onclick="selectTask('quiz')" class="task-btn bg-gradient-to-br from-green-600/20 to-emerald-600/20 hover:from-green-600/40 hover:to-emerald-600/40 border border-green-500/30 rounded-xl p-6 text-center transition-all transform hover:scale-105 group">
+                        <div class="text-5xl mb-3 group-hover:scale-110 transition-transform">📝</div>
+                        <h4 class="text-xl font-bold text-green-300 mb-2">Quiz Mode</h4>
+                        <p class="text-sm text-green-200/70">MCQ, short answer & matching</p>
+                    </button>
+                    <button onclick="selectTask('sheet')" class="task-btn bg-gradient-to-br from-blue-600/20 to-cyan-600/20 hover:from-blue-600/40 hover:to-cyan-600/40 border border-blue-500/30 rounded-xl p-6 text-center transition-all transform hover:scale-105 group">
+                        <div class="text-5xl mb-3 group-hover:scale-110 transition-transform">📄</div>
+                        <h4 class="text-xl font-bold text-blue-300 mb-2">Study Sheet</h4>
+                        <p class="text-sm text-blue-200/70">Organized study notes</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flashcards Tab -->
+        <div id="flashcards-tab" class="tab-content hidden">
+            <!-- Flashcard Upload -->
+            <div id="flashcard-upload-section" class="mb-8">
+                <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                    <h3 class="text-2xl font-bold text-white mb-4">🎴 Upload for Flashcards</h3>
+                    <p class="text-purple-200 mb-4">Upload study materials to automatically generate flashcards.</p>
+                    <div class="flex items-center gap-3 mb-4">
+                        <button onclick="triggerFileUpload()" class="px-5 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-medium shadow-lg shadow-purple-900/40 transition-all">
+                            📤 Add files
+                        </button>
+                        <span id="flashcard-file-status" class="text-sm text-white/50">No files added yet</span>
+                    </div>
+                    <div class="flex gap-4">
+                        <select id="flashcard-file-select" class="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="">Select a file...</option>
+                        </select>
+                        <button onclick="generateFlashcards()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-xl font-medium transition-all transform hover:scale-105">
+                            Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcards Workspace -->
+            <div id="flashcard-workspace" class="hidden">
+                <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-white">🎴 Your Flashcards</h3>
+                        <button onclick="deleteAllFlashcards()" class="px-4 py-2 bg-red-500/20 hover:bg-red-500/40 text-red-300 rounded-lg transition-all">
+                            🗑️ Delete All
+                        </button>
+                    </div>
+                    
+                    <div id="flashcards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Flashcards will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz-tab" class="tab-content hidden">
+            <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">📝 Practice Questions</h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                    <button onclick="selectQuizType('mcq')" class="px-6 py-4 bg-gradient-to-br from-green-600/20 to-emerald-600/20 hover:from-green-600/40 hover:to-emerald-600/40 border border-green-500/30 rounded-xl transition-all text-center">
+                        <div class="text-3xl mb-2">📝</div>
+                        <div class="font-bold text-green-300">Multiple Choice</div>
+                    </button>
+                    <button onclick="selectQuizType('short-answer')" class="px-6 py-4 bg-gradient-to-br from-blue-600/20 to-indigo-600/20 hover:from-blue-600/40 hover:to-indigo-600/40 border border-blue-500/30 rounded-xl transition-all text-center">
+                        <div class="text-3xl mb-2">💬</div>
+                        <div class="font-bold text-blue-300">Short Answer</div>
+                    </button>
+                    <button onclick="selectQuizType('matching')" class="px-6 py-4 bg-gradient-to-br from-purple-600/20 to-pink-600/20 hover:from-purple-600/40 hover:to-pink-600/40 border border-purple-500/30 rounded-xl transition-all text-center">
+                        <div class="text-3xl mb-2">🔗</div>
+                        <div class="font-bold text-purple-300">Matching</div>
+                    </button>
+                </div>
+
+                <div class="flex gap-4">
+                    <select id="quiz-file-select" class="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="">Select a file...</option>
+                    </select>
+                    <button onclick="generateQuiz()" class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-medium transition-all transform hover:scale-105">
+                        Generate
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Sheet Tab -->
+        <div id="sheet-tab" class="tab-content hidden">
+            <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">📄 Study Sheets</h3>
+                <p class="text-white/60 mb-6">Get organized study notes from your materials.</p>
+                <button onclick="generateStudySheet()" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white rounded-xl font-medium transition-all transform hover:scale-105 shadow-lg shadow-blue-500/30">
+                    📄 Generate Study Sheet
+                </button>
+                <select id="sheet-file-select" class="mt-6 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select a file...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Plan Tab -->
+        <div id="plan-tab" class="tab-content hidden">
+            <div class="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 mb-6">
+                <h3 class="text-2xl font-bold text-white mb-4">📅 Study Plan Generator</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-purple-300 mb-2">Study Goal:</label>
+                        <select id="plan-goal" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="exam">Exam Preparation</option>
+                            <option value="quiz">Quiz Preparation</option>
+                            <option value="topic">Understanding Topics</option>
+                            <option value="project">Project Work</option>
+                            <option value="presentation">Presentation Prep</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-purple-300 mb-2">Number of Days:</label>
+                        <input type="number" id="plan-days" min="1" max="30" value="7" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-purple-300 mb-2">Focus Areas (comma-separated):</label>
+                    <input type="text" id="plan-focus" placeholder="e.g., key concepts, definitions, examples" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <button onclick="generateStudyPlan()" class="mt-6 px-8 py-4 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl font-medium transition-all transform hover:scale-105 shadow-lg shadow-orange-500/30">
+                    📅 Generate Study Plan
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Results Panel (modal) -->
+    <div id="results-panel-desktop" class="hidden results-modal" onclick="if (event.target === this) closeResults()">
+        <div class="results-card">
+            <div class="results-head">
+                <h3 id="results-title">Results</h3>
+                <button onclick="closeResults()" aria-label="Close" class="results-close">✕</button>
+            </div>
+            <div id="results-content" class="results-body space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Toolbar (Desktop) -->
+    <div id="bottom-toolbar-desktop" class="hidden md:flex items-center justify-between bg-white/5 backdrop-blur-lg border-t border-white/20 px-6 py-4">
+        <div class="flex items-center space-x-4">
+            <span id="files-count" class="text-sm text-white/40">No files uploaded</span>
+        </div>
+    </div>
+
+    <!-- Loading / generating pop-up -->
+    <div id="loading-overlay" class="gen-overlay" style="display:none;">
+        <div class="gen-modal">
+            <div class="gen-spinner"></div>
+            <h3 id="gen-title">Generating...</h3>
+            <p id="gen-message">The AI is working on your material.</p>
+            <p class="gen-timer">Elapsed: <span id="gen-elapsed">0:00</span></p>
+            <p id="gen-slow" class="gen-slow" style="display:none;">Local models can take a minute or more. Hang tight.</p>
+            <button type="button" class="gen-cancel" onclick="cancelGeneration()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="/components/task-handler.js"></script>
+    <script src="/components/flashcard-engine.js"></script>
+    <script src="/components/quiz-engine.js"></script>
+    <script src="/components/study-sheet-engine.js"></script>
+    <script src="/components/plan-engine.js"></script>
+</body>
+</html>

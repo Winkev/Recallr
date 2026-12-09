@@ -1,0 +1,49 @@
+# Understanding Photosynthesis
+
+Photosynthesis is one of the most important processes in biology. It is how plants make their own food and produce oxygen that we breathe.
+
+## Key Steps in Photosynthesis
+
+1. Plants absorb sunlight through their leaves using chlorophyll
+2. Carbon dioxide from the air enters through tiny pores called stomata
+3. Water absorbed by the roots travels up to the leaves
+4. In the chloroplasts, chlorophyll captures light energy
+5. The light energy is used to convert CO2 and water into glucose and oxygen
+
+## The Photosynthesis Equation
+
+6CO2 + 6H2O + Light Energy → C6H12O6 + 6O2
+
+## Important Terms
+
+- **Chlorophyll**: The green pigment in plants that absorbs light energy
+- **Stomata**: Tiny openings in leaves that allow gas exchange
+- **Glucose**: Simple sugar produced during photosynthesis that plants use for energy
+- **ATP**: Energy carrier molecule that plants produce
+- **NADPH**: Electron carrier that helps convert carbon dioxide into sugar
+- **Chloroplast**: The organelle where photosynthesis occurs
+
+## The Light-Dependent Reactions
+
+During the light-dependent reactions:
+- Light energy splits water molecules into oxygen, protons, and electrons
+- ATP is produced using energy from the electron transport chain
+- NADPH is formed as electrons are transferred
+
+## The Calvin Cycle
+
+During the Calvin Cycle (light-independent reactions):
+- Carbon dioxide is fixed into organic molecules
+- ATP and NADPH from the light reactions power the reactions
+- Glucose is produced as the final product
+
+## Why Photosynthesis Matters
+
+Photosynthesis is essential because:
+- It produces oxygen that all living things need to breathe
+- It forms the base of most food chains
+- It helps regulate Earth's climate by removing CO2 from the atmosphere
+
+## Summary
+
+Photosynthesis is the process by which plants use sunlight, water, and carbon dioxide to create glucose and oxygen. This process powers almost all life on Earth and is fundamental to life as we know it.
